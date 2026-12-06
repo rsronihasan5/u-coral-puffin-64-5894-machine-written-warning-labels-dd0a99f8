@@ -34,6 +34,15 @@ def main() -> int:
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8", newline="") as f:
         f.write(LINE)
+    # Verify the round trip: the file on disk must be exactly the line,
+    # so a partial write or an encoding surprise fails loudly instead
+    # of submitting a gate-invalid entry.
+    with open(path, "r", encoding="utf-8", newline="") as f:
+        written = f.read()
+    if written != LINE:
+        print("written entry differs from the validated line",
+              file=sys.stderr)
+        return 1
     return 0
 
 
